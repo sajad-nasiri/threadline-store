@@ -1,0 +1,38 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: threadline-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: threadline
+      POSTGRES_USER: threadline
+      POSTGRES_PASSWORD: threadline_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - threadline_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U threadline -d threadline"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: threadline-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@threadline.com
+      PGADMIN_DEFAULT_PASSWORD: admin_dev_password
+    ports:
+      - "5050:80"
+    volumes:
+      - threadline_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  threadline_pgdata:
+  threadline_pgadmin_data:
